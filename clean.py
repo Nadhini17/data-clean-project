@@ -1,0 +1,15 @@
+import pandas as pd
+df = pd.read_csv("raw_data.csv")
+print("Before:", len(df))
+df = df.drop_duplicates()
+df['NAME'] = df['NAME'].fillna('Unknown').replace('', 'Unknown')
+df = df.dropna(subset=['DATE'])
+df['DATE'] = pd.to_datetime(df['DATE'], errors='coerce', format='mixed')
+df = df.dropna(subset=['DATE'])
+df['DATE'] = df['DATE'].dt.strftime('%Y-%m-%d')
+df['NAME'] = df['NAME'].astype(str).str.strip().str.title()
+df['EMAIL'] = df['EMAIL'].astype(str).str.strip().str.lower()
+df = df[(df['AGE'] >= 0) & (df['AGE'] <= 120)]
+df.to_csv("cleaned_data.csv", index=False)
+print("After:", len(df))
+print(df)
